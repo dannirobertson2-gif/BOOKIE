@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bookie">
+<meta name="theme-color" content="#0F6E56">
+<title>Bookie</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --green-900: #04342C;
+    --green-800: #085041;
+    --green-700: #0F6E56;
+    --green-600: #1D9E75;
+    --green-400: #5DCAA5;
+    --green-200: #9FE1CB;
+    --green-100: #E1F5EE;
+    --amber-600: #854F0B;
+    --amber-400: #EF9F27;
+    --amber-100: #FAEEDA;
+    --red-600: #A32D2D;
+    --red-100: #FCEBEB;
+    --red-300: #F09595;
+    --bg: #0a0f0d;
+    --surface: #111a16;
+    --surface2: #182219;
+    --surface3: #1e2d24;
+    --border: rgba(29,158,117,0.15);
+    --border2: rgba(29,158,117,0.25);
+    --text: #e8f5f0;
+    --text2: #8bb5a4;
+    --text3: #4d7a68;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    overscroll-behavior: none;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* HEADER */
+  .header {
+    padding: calc(var(--safe-top) + 16px) 20px 16px;
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .logo {
+    width: 40px; height: 40px;
+    background: var(--green-700);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .header-text h1 { font-size: 18px; font-weight: 600; color: var(--text); }
+  .header-text p { font-size: 12px; color: var(--text3); margin-top: 1px; }
+  .header-badge {
+    margin-left: auto;
+    font-size: 11px;
+    background: var(--green-900);
+    color: var(--green-400);
+    border: 0.5px solid var(--border2);
+    border-radius: 20px;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+
+  /* SCROLLABLE CONTENT */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 20px 16px;
+  }
+
+  /* SPORT SELECTOR */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .sport-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .sport-tabs::-webkit-scrollbar { display: none; }
+  .stab {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border2);
+    background: var(--surface2);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stab.active {
+    background: var(--green-700);
+    color: var(--green-100);
+    border-color: var(--green-700);
+  }
+
+  /* TOP N */
+  .topn-tabs { display: flex; gap: 6px; margin-bottom: 20px; }
+  .ntab {
+    flex: 1;
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border2);
+    background: var(--surface2);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .ntab.active {
+    background: var(--surface3);
+    color: var(--green-400);
+    border-color: var(--green-600);
+  }
+
+  /* TEXTAREA */
+  .input-wrap { margin-bottom: 16px; }
+  textarea {
+    width: 100%;
+    min-height: 160px;
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    padding: 14px;
+    resize: none;
+    line-height: 1.6;
+    -webkit-appearance: none;
+  }
+  textarea:focus { outline: none; border-color: var(--green-600); }
+  textarea::placeholder { color: var(--text3); font-size: 13px; }
+  .input-hint {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  /* BANKROLL ROW */
+  .bank-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .bank-field label { font-size: 12px; color: var(--text3); display: block; margin-bottom: 5px; }
+  input[type="number"] {
+    width: 100%;
+    height: 44px;
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    padding: 0 12px;
+    -webkit-appearance: none;
+  }
+  input[type="number"]:focus { outline: none; border-color: var(--green-600); }
+  input::placeholder { color: var(--text3); }
+
+  /* CTA BUTTON */
+  .cta-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--green-700);
+    color: var(--green-100);
+    border: none;
+    border-radius: var(--radius);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.15s;
+    margin-bottom: calc(var(--safe-bottom) + 8px);
+  }
+  .cta-btn:active { transform: scale(0.97); background: var(--green-800); }
+  .cta-btn:disabled { opacity: 0.5; }
+
+  /* ERROR */
+  .err-msg {
+    background: var(--red-100);
+    border: 0.5px solid var(--red-300);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--red-600);
+    margin-bottom: 12px;
+    display: none;
+  }
+  .err-msg.on { display: block; }
+
+  /* LOADING */
+  .loading-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 30px;
+    text-align: center;
+  }
+  .loading-screen.on { display: flex; }
+  .loader-ring {
+    width: 56px; height: 56px;
+    border: 2px solid var(--border2);
+    border-top-color: var(--green-600);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 24px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader-title { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .loader-step { font-size: 13px; color: var(--text3); font-style: italic; line-height: 1.5; }
+  .loader-sources {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+  }
+  .loader-source {
+    font-size: 11px;
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 10px;
+    color: var(--text3);
+  }
+
+  /* RESULTS */
+  .results-screen { display: none; }
+  .results-screen.on { display: block; }
+
+  .bookie-comment {
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    border-left: 3px solid var(--green-600);
+    border-radius: var(--radius-sm);
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    padding: 14px;
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  .match-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .match-card-header {
+    background: var(--surface2);
+    padding: 14px 16px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .match-num {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--green-600);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+  .match-title { font-size: 16px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .match-reason { font-size: 12px; color: var(--text3); margin-top: 4px; font-style: italic; }
+
+  .conf-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .conf-label { font-size: 12px; color: var(--text3); }
+  .conf-badge {
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 20px;
+    padding: 4px 12px;
+  }
+  .conf-low { background: var(--red-100); color: var(--red-600); }
+  .conf-mid { background: var(--amber-100); color: var(--amber-600); }
+  .conf-high { background: var(--green-100); color: var(--green-800); }
+  .conf-veryhigh { background: var(--green-200); color: var(--green-900); }
+
+  .match-sources {
+    padding: 10px 16px;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .src-label { font-size: 11px; color: var(--text3); margin-right: 2px; }
+  .src-chip {
+    font-size: 11px;
+    background: var(--surface3);
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 8px;
+    color: var(--text3);
+  }
+
+  /* ACCORDION SECTIONS */
+  .acc-item { border-bottom: 0.5px solid var(--border); }
+  .acc-item:last-child { border-bottom: none; }
+  .acc-trigger {
+    width: 100%;
+    padding: 13px 16px;
+    background: none;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    color: var(--text2);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    text-align: left;
+  }
+  .acc-trigger .acc-icon { font-size: 16px; color: var(--text3); transition: transform 0.2s; flex-shrink: 0; }
+  .acc-trigger.open .acc-icon { transform: rotate(180deg); }
+  .acc-body {
+    display: none;
+    padding: 0 16px 14px;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+  .acc-body.open { display: block; }
+
+  /* ODDS WARNING */
+  .odds-warn {
+    margin: 0 16px 14px;
+    background: var(--amber-100);
+    border: 0.5px solid var(--amber-400);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    display: flex;
+    gap: 8px;
+  }
+  .odds-warn-icon { font-size: 16px; color: var(--amber-600); flex-shrink: 0; margin-top: 1px; }
+  .odds-warn-text { font-size: 13px; color: var(--amber-600); line-height: 1.5; }
+  .odds-warn-text strong { display: block; font-weight: 600; margin-bottom: 2px; }
+
+  /* BET BOX */
+  .bet-box {
+    margin: 16px;
+    background: var(--surface3);
+    border: 1.5px solid var(--green-700);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  .bet-box-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green-600);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+  .bet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .bet-item .bl { font-size: 11px; color: var(--text3); margin-bottom: 3px; }
+  .bet-item .bv { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .bet-item .bv.green { color: var(--green-400); }
+  .value-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: var(--green-900);
+    border: 0.5px solid var(--green-700);
+    border-radius: var(--radius-sm);
+  }
+  .value-pill-icon { font-size: 16px; color: var(--green-400); }
+  .value-pill-text { font-size: 13px; color: var(--green-400); font-weight: 500; line-height: 1.4; }
+
+  /* RESET */
+  .reset-btn {
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    color: var(--text3);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    margin-top: 8px;
+    margin-bottom: calc(var(--safe-bottom) + 20px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .reset-btn:active { background: var(--surface2); }
+
+  /* DIVIDER */
+  hr { border: none; border-top: 0.5px solid var(--border); margin: 20px 0; }
+
+  /* ICONS (inline svg substitute via emoji-free unicode) */
+  .icon { font-style: normal; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo">📊</div>
+    <div class="header-text">
+      <h1>Bookie</h1>
+      <p>AI analitičar · Web Intel · v3</p>
+    </div>
+    <div class="header-badge">⚡ Aktivan</div>
+  </div>
+
+  <!-- SCROLLABLE AREA -->
+  <div class="content" id="mainContent">
+
+    <!-- FORM -->
+    <div id="formScreen">
+
+      <label class="section-label">Sport</label>
+      <div class="sport-tabs">
+        <button class="stab active" data-sport="Nogomet (World Cup 2026)" onclick="setSport(this)">⚽ Nogomet</button>
+        <button class="stab" data-sport="NBA košarka" onclick="setSport(this)">🏀 NBA</button>
+        <button class="stab" data-sport="MLB Baseball" onclick="setSport(this)">⚾ MLB</button>
+      </div>
+
+      <label class="section-label">Broj analiza</label>
+      <div class="topn-tabs">
+        <button class="ntab active" data-n="2" onclick="setN(this)">Top 2</button>
+        <button class="ntab" data-n="3" onclick="setN(this)">Top 3</button>
+        <button class="ntab" data-n="5" onclick="setN(this)">Top 5</button>
+      </div>
+
+      <div class="input-wrap">
+        <label class="section-label">Ponuda kladionice</label>
+        <textarea id="offerInput" placeholder="Zalijepi ponudu s utakmicama i koeficijentima...
+
+Npr:
+Engleska vs Hrvatska  1: 1.75  X: 3.60  2: 4.60
+Portugal vs DR Kongo  1: 1.30  X: 5.60  2: 11.00
+...
+
+Format nije važan — Bookie razumije sve."></textarea>
+        <p class="input-hint">💡 Što više utakmica, to bolja selekcija. Koeficijenti su opcionalni.</p>
+      </div>
+
+      <div class="bank-row">
+        <div class="bank-field">
+          <label>Bankroll (€)</label>
+          <input type="number" id="bankroll" placeholder="npr. 500" min="10">
+        </div>
+        <div class="bank-field">
+          <label>Maks. rizik (%)</label>
+          <input type="number" id="maxRisk" value="5" min="1" max="25">
+        </div>
+      </div>
+
+      <div class="err-msg" id="errMsg">Molim unesite ponudu s utakmicama.</div>
+
+      <button class="cta-btn" id="analyzeBtn" onclick="runAnalysis()">
+        🔍 Bookie — analiziraj ponudu
+      </button>
+
+    </div>
+
+    <!-- LOADING -->
+    <div class="loading-screen" id="loadingScreen">
+      <div class="loader-ring"></div>
+      <div class="loader-title" id="loaderTitle">Bookie skenira ponudu...</div>
+      <div class="loader-step" id="loaderStep">Identificiranje najzanimljivijih mečeva</div>
+      <div class="loader-sources">
+        <span class="loader-source">ESPN</span>
+        <span class="loader-source">Opta</span>
+        <span class="loader-source">RotoWire</span>
+        <span class="loader-source">Racing Post</span>
+        <span class="loader-source">Sky Sports</span>
+        <span class="loader-source">Squawka</span>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="results-screen" id="resultsScreen"></div>
+
+  </div>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+let sport = 'Nogomet (World Cup 2026)';
+let topN = 2;
+
+function setSport(btn) {
+  document.querySelectorAll('.stab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  sport = btn.dataset.sport;
+}
+
+function setN(btn) {
+  document.querySelectorAll('.ntab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  topN = parseInt(btn.dataset.n);
+}
+
+const steps = [
+  ['Bookie skenira ponudu...', 'Identificiranje najzanimljivijih mečeva'],
+  ['Pretraživanje weba...', 'Ozljede, forme, predviđeni sastavi'],
+  ['Čitam analize...', 'ESPN, Opta, RotoWire, Racing Post, Sky Sports'],
+  ['Destilacija podataka...', 'Filtriranje signala od šuma (Nate Silver metoda)'],
+  ['Računam vjerojatnosti...', 'Usporedba s koeficijentima kladionice'],
+  ['Kelly kriterij...', 'Optimalna veličina uloga po bankrollu'],
+  ['Finalizam izvještaj...', 'Bookie bira svoju preporuku...'],
+];
+
+function show(id) {
+  ['formScreen','loadingScreen','resultsScreen'].forEach(s => {
+    const el = document.getElementById(s);
+    if (s === 'loadingScreen') el.classList.toggle('on', s === id);
+    else if (s === 'resultsScreen') el.classList.toggle('on', s === id);
+    else el.style.display = s === id ? 'block' : 'none';
+  });
+}
+
+function runAnalysis() {
+  const offer = document.getElementById('offerInput').value.trim();
+  if (!offer) { document.getElementById('errMsg').classList.add('on'); return; }
+  document.getElementById('errMsg').classList.remove('on');
+
+  const bankroll = document.getElementById('bankroll').value;
+  const maxRisk = document.getElementById('maxRisk').value || '5';
+
+  show('loadingScreen');
+
+  let si = 0;
+  const iv = setInterval(() => {
+    si = (si + 1) % steps.length;
+    document.getElementById('loaderTitle').textContent = steps[si][0];
+    document.getElementById('loaderStep').textContent = steps[si][1];
+  }, 2200);
+
+  const systemPrompt = `Ti si "Bookie", vrhunski AI analitičar sportskog klađenja koji koristi web search za svježe podatke. Pišeš na hrvatskom jeziku.
+
+Zadatak:
+1. Iz ponude odaberi ${topN} najzanimljivija meča za value betting
+2. Za svaki meč pretraži web: injury report, forme, sastavi, stručne analize (ESPN, Opta, RotoWire, Sky Sports, Racing Post itd.)
+3. Analiziraj kroz prizmu: The Logic of Sports Betting, Sharp Sports Betting, Kelly Criterion, Thinking Fast and Slow
+4. Identificiraj gdje tečaj ne odražava stvarnu vjerojatnost
+
+Odgovori SAMO u JSON formatu, bez ikakvog teksta izvan JSON-a, bez markdown oznaka.
+
+JSON:
+{
+  "odabrane_utakmice": [
+    {
+      "naslov": "Tim A vs Tim B — datum",
+      "zasto_odabrana": "jednom rečenicom",
+      "sazetak": "ključni faktori 1-2 rečenice",
+      "web_izvori": ["izvor1", "izvor2"],
+      "taktike": "postave, rotacije, matchup prednosti",
+      "forma": "forma obje ekipe, psihološki momentum",
+      "ozljede": "konkretan injury report",
+      "h2h": "H2H, kontekst, motivacija, umor",
+      "value": "gdje je stvarna vjerojatnost vs tečaj — konkretno",
+      "ishod": "jasna prognoza",
+      "tip_oklade": "konkretan tip",
+      "ulog": "% bankrolla i u eurima",
+      "razina": "Niska / Srednja / Visoka / Vrlo visoka",
+      "ima_value": true,
+      "value_opis": "opis value oklade",
+      "odds_upozorenje": "ako su tečaji sumnjivi — što i zašto, inače null",
+      "odds_ima_problem": false
+    }
+  ],
+  "bookie_komentar": "Bookiejev kratki osvrt na ukupnu ponudu"
+}`;
+
+  const userMsg = `Sport: ${sport}
+Bankroll: ${bankroll ? '€' + bankroll : 'nije unesen'}
+Maks. rizik: ${maxRisk}%
+Broj analiza: ${topN}
+
+PONUDA:
+${offer}
+
+Pretraži web za svježe podatke i analiziraj top ${topN} mečeva.`;
+
+  fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 1000,
+      system: systemPrompt,
+      tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+      messages: [{ role: 'user', content: userMsg }]
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    clearInterval(iv);
+    const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(clean);
+    renderResults(result, bankroll, maxRisk);
+  })
+  .catch(() => {
+    clearInterval(iv);
+    show('formScreen');
+    document.getElementById('errMsg').textContent = 'Greška pri analizi. Provjeri internet vezu i pokušaj ponovo.';
+    document.getElementById('errMsg').classList.add('on');
+  });
+}
+
+function confClass(r) {
+  const l = (r || '').toLowerCase();
+  if (l.includes('vrlo')) return 'conf-veryhigh';
+  if (l.includes('visoka')) return 'conf-high';
+  if (l.includes('srednja')) return 'conf-mid';
+  return 'conf-low';
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function toggleAcc(trigger) {
+  const body = trigger.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  trigger.classList.toggle('open', !isOpen);
+  body.classList.toggle('open', !isOpen);
+}
+
+function renderResults(data, bankroll, maxRisk) {
+  const matches = data.odabrane_utakmice || [];
+  let html = '';
+
+  if (data.bookie_komentar) {
+    html += `<div class="bookie-comment">💬 ${esc(data.bookie_komentar)}</div>`;
+  }
+
+  matches.forEach((m, i) => {
+    let stakeText = m.ulog || '';
+    if (bankroll && maxRisk && !stakeText.includes('€')) {
+      const amt = Math.round(parseFloat(bankroll) * parseFloat(maxRisk) / 100);
+      stakeText += ` (max €${amt})`;
+    }
+
+    const sources = (m.web_izvori || []).map(s => `<span class="src-chip">${esc(s)}</span>`).join('');
+
+    const sections = [
+      { label: '📋 Postave i taktika', content: m.taktike },
+      { label: '📈 Forma i momentum', content: m.forma },
+      { label: '🏥 Injury report', content: m.ozljede },
+      { label: '🔁 H2H i kontekst', content: m.h2h },
+      { label: '💎 Value analiza', content: m.value },
+    ];
+
+    const accHtml = sections.map((s, idx) => `
+      <div class="acc-item">
+        <button class="acc-trigger" onclick="toggleAcc(this)">
+          ${esc(s.label)}
+          <span class="acc-icon">▾</span>
+        </button>
+        <div class="acc-body">${esc(s.content || '—')}</div>
+      </div>
+    `).join('');
+
+    const oddsWarn = m.odds_ima_problem && m.odds_upozorenje ? `
+      <div class="odds-warn">
+        <span class="odds-warn-icon">⚠️</span>
+        <div class="odds-warn-text">
+          <strong>Upozorenje — tečaji</strong>
+          ${esc(m.odds_upozorenje)}
+        </div>
+      </div>
+    ` : '';
+
+    const valuePill = m.ima_value && m.value_opis ? `
+      <div class="value-pill">
+        <span class="value-pill-icon">🔥</span>
+        <span class="value-pill-text">${esc(m.value_opis)}</span>
+      </div>
+    ` : '';
+
+    html += `
+    <div class="match-card">
+      <div class="match-card-header">
+        <div class="match-num">Analiza ${i + 1} / ${matches.length}</div>
+        <div class="match-title">${esc(m.naslov || '')}</div>
+        ${m.zasto_odabrana ? `<div class="match-reason">${esc(m.zasto_odabrana)}</div>` : ''}
+      </div>
+
+      <div class="conf-bar">
+        <span class="conf-label">Razina sigurnosti</span>
+        <span class="conf-badge ${confClass(m.razina)}">${esc(m.razina || '')}</span>
+      </div>
+
+      ${sources ? `<div class="match-sources"><span class="src-label">🌐 Web:</span>${sources}</div>` : ''}
+
+      <div class="acc-item" style="border-top: 0.5px solid var(--border);">
+        <button class="acc-trigger open" onclick="toggleAcc(this)">
+          📊 Sažetak
+          <span class="acc-icon" style="transform:rotate(180deg)">▾</span>
+        </button>
+        <div class="acc-body open">${esc(m.sazetak || '')}</div>
+      </div>
+
+      ${oddsWarn}
+
+      ${accHtml}
+
+      <div class="bet-box">
+        <div class="bet-box-title">🎯 Preporuka oklade</div>
+        <div class="bet-grid">
+          <div class="bet-item">
+            <div class="bl">Prognoza</div>
+            <div class="bv green">${esc(m.ishod || '')}</div>
+          </div>
+          <div class="bet-item">
+            <div class="bl">Tip oklade</div>
+            <div class="bv">${esc(m.tip_oklade || '')}</div>
+          </div>
+          <div class="bet-item">
+            <div class="bl">Preporučeni ulog</div>
+            <div class="bv green">${esc(stakeText)}</div>
+          </div>
+          <div class="bet-item">
+            <div class="bl">Sigurnost</div>
+            <div class="bv">${esc(m.razina || '')}</div>
+          </div>
+        </div>
+        ${valuePill}
+      </div>
+    </div>
+    `;
+  });
+
+  html += `<button class="reset-btn" onclick="resetApp()">↩ Nova analiza</button>`;
+
+  const screen = document.getElementById('resultsScreen');
+  screen.innerHTML = html;
+  show('resultsScreen');
+  document.getElementById('mainContent').scrollTop = 0;
+}
+
+function resetApp() {
+  document.getElementById('offerInput').value = '';
+  document.getElementById('bankroll').value = '';
+  document.getElementById('maxRisk').value = '5';
+  document.getElementById('errMsg').classList.remove('on');
+  document.getElementById('resultsScreen').innerHTML = '';
+  show('formScreen');
+  document.getElementById('mainContent').scrollTop = 0;
+}
+</script>
+</body>
+</html>
